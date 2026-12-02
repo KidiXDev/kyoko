@@ -97,6 +97,22 @@
       "api": 1,
       "file": "sources/layaranime.rhai",
       "sha256": "26a4ccd2c74cff3528bac9c6b8bf8608df68eb33d45476316492aa87b6af4868"
+    },
+    {
+      "key": "animeone",
+      "name": "AnimeOne",
+      "version": 1,
+      "api": 1,
+      "file": "sources/animeone.rhai",
+      "sha256": "d13de79bc119e69c42aa1951c1294b38984a2f4d83bfc869126156fa6f337fd1"
+    },
+    {
+      "key": "ogiru",
+      "name": "OGIRU",
+      "version": 1,
+      "api": 1,
+      "file": "sources/ogiru.rhai",
+      "sha256": "8d9b21a60bfa9dcd86911e67729c931bce9bb5cf0cb3fbc185f7e61c1f1935e1"
     }
   ]
 }
