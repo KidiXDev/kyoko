@@ -21,18 +21,18 @@
     {
       "key": "nimegami",
       "name": "Nimegami",
-      "version": 3,
+      "version": 4,
       "api": 1,
       "file": "sources/nimegami.rhai",
-      "sha256": "cffbe9f37ea841262f0458d7efa5a782c9bb5991876c7b198a2cca555141fe9b"
+      "sha256": "e742c7a435b17441a0da115e6949ec8fe897a2852881c61449e1726a0f3bb64f"
     },
     {
       "key": "ylnime",
       "name": "YLnime",
-      "version": 1,
+      "version": 2,
       "api": 1,
       "file": "sources/ylnime.rhai",
-      "sha256": "760f9559ccb9cd0b07f970b8987b86236ee2c8641a31e4b4887a1eda026be3a7"
+      "sha256": "b5332d495733d05c8c6ef2017e95bc5caaa7158bec6a4e7201fc07c63618e18c"
     },
     {
       "key": "moenime",
@@ -69,10 +69,10 @@
     {
       "key": "anoboy",
       "name": "Anoboy",
-      "version": 1,
+      "version": 2,
       "api": 1,
       "file": "sources/anoboy.rhai",
-      "sha256": "9c21a37d0f429ae3ea7e2a5c052a32c0fee711969ffa1071ac9b34cfc7430199"
+      "sha256": "c8747cbbaa150581c21692fbaea0e0ad6c5089f84e921264d570e24b83d5398a"
     },
     {
       "key": "animeindo",
@@ -89,6 +89,14 @@
       "api": 1,
       "file": "sources/animasu.rhai",
       "sha256": "aadd29f01cc6d2edd2654f97151c534c053d729fbed7bbabe9a52caae53c1d05"
+    },
+    {
+      "key": "layaranime",
+      "name": "Layaranime",
+      "version": 1,
+      "api": 1,
+      "file": "sources/layaranime.rhai",
+      "sha256": "26a4ccd2c74cff3528bac9c6b8bf8608df68eb33d45476316492aa87b6af4868"
     },
     {
       "key": "animeone",

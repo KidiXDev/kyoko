@@ -14,7 +14,7 @@ fn search(q) {
 fn parse_search(body, base) {
     let out = [];
     let seen = #{};
-    for a in select(body, "article.bs .bsx > a[href], .column-content > a[rel=bookmark]") {
+    for a in select(body, "a.abch-card.abch-series[href], article.bs .bsx > a[href], .column-content > a[rel=bookmark]") {
         let url = url_join(base, attr(a, "href"));
         let title = clean_sub_indo(attr(a, "title"));
         if url == "" || title == "" || seen.contains(url) { continue; }
@@ -32,7 +32,7 @@ fn parse_search(body, base) {
 fn parse_episodes(body, base) {
     let out = [];
     let seen = #{};
-    for a in select(body, ".eplister a[href], .lcp_catlist a[href]") {
+    for a in select(body, ".abseries-grid a.abch-episode[href], .eplister a[href], .lcp_catlist a[href]") {
         let url = url_join(base, attr(a, "href"));
         let m = regex_match(url, #"(?i)episode-(\d+)(?:-|/|$)"#);
         if m == () || seen.contains(url) { continue; }
@@ -44,12 +44,35 @@ fn parse_episodes(body, base) {
     out
 }
 
+fn next_episode_page(body, url) {
+    let links = select(body, ".abch-pagination a.next[href]");
+    if links.is_empty() { return ""; }
+    let next = url_join(url, attr(links[0], "href"));
+    let here = url_parse(url);
+    let there = url_parse(next);
+    if there == () || there.origin != here.origin || there.path != here.path { return ""; }
+    let number = there.query.episode_page ?? "";
+    if regex_match(number, #"^[0-9]{1,9}$"#) == () { return ""; }
+    let current = here.query.episode_page ?? "1";
+    if regex_match(current, #"^[0-9]{1,9}$"#) == () || parse_int(number) <= parse_int(current) { return ""; }
+    next
+}
+
 fn episodes(url) {
-    let body = page(url, url_parse(url).origin + "/");
+    let referer = url_parse(url).origin + "/";
+    let body = page(url, referer);
     let out = parse_episodes(body, url);
-    if !out.is_empty() { return out; }
-    // Movies and individual .quest episode posts can be search results themselves.
-    let player = select(body, "#mediaplayer, #pembed iframe");
+    if !out.is_empty() {
+        let next = next_episode_page(body, url);
+        while next != "" {
+            let more = page(next, referer);
+            out += parse_episodes(more, next);
+            next = next_episode_page(more, next);
+        }
+        return out;
+    }
+    // Movies and individual episode posts can be search results themselves.
+    let player = select(body, ".abep-player iframe, #mediaplayer, #pembed iframe");
     if !player.is_empty() {
         let m = regex_match(url, #"(?i)episode-(\d+)(?:-|/|$)"#);
         let num = if m == () { 1 } else { parse_int(m[1]) };
@@ -74,8 +97,9 @@ fn blogger_url(src, base) {
 fn parse_players(body, base) {
     let out = [];
     let seen = #{};
-    for a in select(body, "#pembed iframe[src], #mediaplayer[src], a[data-video]") {
-        let u = blogger_url(a.attrs["data-video"] ?? a.attrs.src ?? "", base);
+    for a in select(body, ".abep-player iframe, #pembed iframe[src], #mediaplayer[src], a[data-video]") {
+        let src = a.attrs["data-litespeed-src"] ?? a.attrs["data-video"] ?? a.attrs.src ?? "";
+        let u = blogger_url(src, base);
         if u == "" || seen.contains(u) { continue; }
         seen[u] = true;
         out.push(#{ url: u, height: height_of(a.text + "p") });
