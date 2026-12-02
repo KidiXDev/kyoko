@@ -29,10 +29,10 @@
     {
       "key": "ylnime",
       "name": "YLnime",
-      "version": 1,
+      "version": 2,
       "api": 1,
       "file": "sources/ylnime.rhai",
-      "sha256": "760f9559ccb9cd0b07f970b8987b86236ee2c8641a31e4b4887a1eda026be3a7"
+      "sha256": "b5332d495733d05c8c6ef2017e95bc5caaa7158bec6a4e7201fc07c63618e18c"
     },
     {
       "key": "moenime",

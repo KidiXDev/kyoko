@@ -9,3 +9,11 @@ fn test_parses_search_and_streams() {
     try { parse_streams("<p>nothing</p>"); } catch (err) { failed = true; }
     assert(failed, "a page without streams is an error");
 }
+
+fn test_wrapped_streams() {
+    let body = `<script>const streams = ylBuka([{"reso":"1080p","link":"~NHBtLmRlcHBhcncveC5uZGMvLzpzcHR0aA=="},{"reso":"720p","link":"~!"},{"reso":"480p","link":"https://cdn.x/plain.mp4"}]);</script>`;
+    assert_eq(parse_streams(body), [
+        #{ reso: "1080p", link: "https://cdn.x/wrapped.mp4" },
+        #{ reso: "480p", link: "https://cdn.x/plain.mp4" },
+    ]);
+}
