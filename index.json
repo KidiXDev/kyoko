@@ -89,6 +89,14 @@
       "api": 1,
       "file": "sources/animasu.rhai",
       "sha256": "aadd29f01cc6d2edd2654f97151c534c053d729fbed7bbabe9a52caae53c1d05"
+    },
+    {
+      "key": "layaranime",
+      "name": "Layaranime",
+      "version": 1,
+      "api": 1,
+      "file": "sources/layaranime.rhai",
+      "sha256": "26a4ccd2c74cff3528bac9c6b8bf8608df68eb33d45476316492aa87b6af4868"
     }
   ]
 }
