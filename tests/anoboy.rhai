@@ -23,3 +23,19 @@ fn test_blogger_players_and_wrappers() {
     assert_eq(blogger_url("https://evil.test/uploads/adsbatch720.php?url=" + token, "https://anoboy.quest/"), "");
     assert_eq(blogger_url("https://www.blogger.com.evil.test/video.g?token=" + token, "https://anoboy.quest/"), "");
 }
+
+fn test_current_primary_site_layout() {
+    let base = "https://anoboy.be/anime/one-piece/";
+    let search = `<a class="abch-card abch-series" href="${base}" title="One Piece"><img src="/cover.jpg"></a>`;
+    assert_eq(parse_search(search, global::BASE)[0].url, base);
+    let episode = "https://anoboy.be/one-piece-episode-1180-subtitle-indonesia/";
+    let body = `<div class="abseries-grid"><a class="abch-card abch-episode" href="${episode}">Episode 1180</a></div>
+        <nav class="abch-pagination"><a class="next page-numbers" href="?episode_page=2">Next</a></nav>`;
+    assert_eq(parse_episodes(body, base), [#{num: 1180, url: episode, title: "Episode 1180"}]);
+    assert_eq(next_episode_page(body, base), base + "?episode_page=2");
+    assert_eq(next_episode_page(body, base + "?episode_page=2"), "");
+    assert_eq(next_episode_page(`<nav class="abch-pagination"><a class="next" href="https://example.com/?episode_page=2">Next</a></nav>`, base), "");
+    let direct = "https://www.blogger.com/video.g?token=test";
+    let player = `<div class="abep-player"><iframe src="about:blank" data-litespeed-src="${direct}"></iframe></div>`;
+    assert_eq(parse_players(player, episode), [#{url: direct, height: 0}]);
+}

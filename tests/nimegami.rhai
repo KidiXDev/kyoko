@@ -27,9 +27,6 @@ fn test_episode_anchors_and_saved_urls() {
 }
 
 fn test_streamed_player_data_and_servers() {
-    let data = player_data(global::PLAYER);
-    assert_eq(data.title, "Kimi");
-    assert_eq(data.links.len(), 11);
     let entries = parse_entries(global::PLAYER, "2");
     assert_eq(entries.len(), 4);
     assert_eq(entries[0], #{ height: 360, url: "https://vsys-srv.berkasdrive.com/hal/streaming/id?name=kimi.mp4", direct: false });
@@ -40,8 +37,19 @@ fn test_streamed_player_data_and_servers() {
     assert_eq(parse_entries(global::PLAYER, "special_2")[0].url, "https://e/special");
     assert_eq(parse_entries(global::PLAYER, "99"), []);
     let failed = false;
-    try { player_data("<p>no player</p>"); } catch (err) { failed = true; }
+    try { parse_entries("<p>no player</p>", "2"); } catch (err) { failed = true; }
     assert(failed, "a changed or missing player must fail clearly");
+}
+
+fn test_player_links_over_map_limit() {
+    let tail = "";
+    let unrelated = #"{"episode":1,"meta":{"a":1,"b":2,"c":3,"d":4,"e":5,"f":6,"g":7,"h":8,"i":9}}, "#;
+    for i in 0..10000 { tail += unrelated; }
+    tail += #"{"episode":1180,"noteTitle":"Escaped quote \" and },[","meta":{"items":[{"episode":1}]}}],"episodeInfo":[]}"#;
+    let links = read_links(tail, 1180);
+    assert_eq(links.len(), 1);
+    assert_eq(links[0].episode, 1180);
+    assert_eq(links[0].meta.items[0].episode, 1);
 }
 
 fn test_current_media_players() {

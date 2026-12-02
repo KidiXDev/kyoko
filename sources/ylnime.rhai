@@ -1,4 +1,4 @@
-// ylnime.com — the episode page embeds `const streams = [{reso, link}]`;
+// ylnime.com — the episode page embeds `const streams = ylBuka([{reso, link}])`;
 // `reso=<quality>` on the episode URL picks the resolution.
 
 const BASE = "https://ylnime.com";
@@ -54,12 +54,25 @@ fn is_web(u) {
 }
 
 fn parse_streams(body) {
-    let raw = regex_match(body, #"(?s)\bconst\s+streams\s*=\s*(\[[^;]*\])\s*;"#);
+    let raw = regex_match(body, #"(?s)\bconst\s+streams\s*=\s*(?:ylBuka\s*\(\s*)?(\[.*?\])\s*\)?\s*;"#);
     if raw == () { throw `${global::LABEL}: no player streams on episode page`; }
     let streams = ();
     try { streams = json_parse(raw[1]); } catch (err) { throw `${global::LABEL}: invalid stream data: ${err}`; }
     if type_of(streams) != "array" { throw `${global::LABEL}: invalid stream data`; }
-    let ok = streams.filter(|c| type_of(c?.reso) == "string" && type_of(c?.link) == "string" && is_web(c.link));
+    let ok = [];
+    for c in streams {
+        if type_of(c?.reso) != "string" || type_of(c?.link) != "string" { continue; }
+        let link = c.link;
+        if link.starts_with("~") {
+            try {
+                let chars = base64_decode(link.sub_string(1)).to_chars();
+                chars.reverse();
+                link = "";
+                for ch in chars { link += ch; }
+            } catch (err) { continue; }
+        }
+        if is_web(link) { ok.push(#{ reso: c.reso, link: link }); }
+    }
     if ok.is_empty() { throw `${global::LABEL}: player stream list is empty`; }
     ok
 }
