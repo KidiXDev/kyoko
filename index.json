@@ -21,10 +21,10 @@
     {
       "key": "nimegami",
       "name": "Nimegami",
-      "version": 3,
+      "version": 4,
       "api": 1,
       "file": "sources/nimegami.rhai",
-      "sha256": "cffbe9f37ea841262f0458d7efa5a782c9bb5991876c7b198a2cca555141fe9b"
+      "sha256": "e742c7a435b17441a0da115e6949ec8fe897a2852881c61449e1726a0f3bb64f"
     },
     {
       "key": "ylnime",

@@ -27,7 +27,7 @@ fn parse_search(body) {
 }
 
 // Decode and join streamed chunks before parsing: a JSON record can span scripts.
-fn player_data(body) {
+fn player_links(body, number) {
     let flight = "";
     for script in select(body, "script") {
         let m = regex_match(html_decode(script.html), #"(?s)^\s*self\.__next_f\.push\((\[.*\])\)\s*;?\s*$"#);
@@ -35,19 +35,38 @@ fn player_data(body) {
         let chunk = json_parse(m[1]);
         if chunk.len() == 2 && chunk[0] == 1 && type_of(chunk[1]) == "string" { flight += chunk[1]; }
     }
+    let marker = #""links":["#;
     for row in flight.split("\n") {
-        if !row.contains(#""links":["#) { continue; }
-        let pending = [json_parse(row.sub_string(row.index_of(":") + 1))];
-        while !pending.is_empty() {
-            let value = pending.pop();
-            if type_of(value) == "array" { pending += value; }
-            else if type_of(value) == "map" {
-                if type_of(value?.links) == "array" { return value; }
-                pending += value.values();
-            }
-        }
+        let start = row.index_of(marker);
+        if start >= 0 { return read_links(row.sub_string(start + marker.len()), number); }
     }
     throw `${global::LABEL}: no player data on the page`;
+}
+
+fn read_links(tail, number) {
+    // Split after structural tokens outside JSON strings, then parse one link at a time.
+    // The full Flight record can exceed Rhai's map limit on long series.
+    let chunks = regex_replace(tail, #"(?:[^{}\[\]"]|"(?:[^"\\]|\\.)*")*[{}\[\]]"#, "$0\n");
+    let out = [];
+    let entry = "";
+    let depth = 0;
+    for part in chunks.split("\n") {
+        if depth == 0 {
+            if part.ends_with("]") { return out; }
+            if !part.ends_with("{") { break; }
+            entry = "{";
+            depth = 1;
+            continue;
+        }
+        entry += part;
+        if part.ends_with("{") || part.ends_with("[") { depth += 1; }
+        if part.ends_with("}") || part.ends_with("]") { depth -= 1; }
+        if depth == 0 {
+            let link = json_parse(entry);
+            if link?.episode == number { out.push(link); }
+        }
+    }
+    throw `${global::LABEL}: incomplete player links`;
 }
 
 // Accept old saved #play_eps_N URLs as well as the current #episode_N anchors.
@@ -79,7 +98,8 @@ fn parse_episodes(body, page_url) {
 
 fn parse_entries(body, episode) {
     let out = [];
-    for e in player_data(body).links {
+    let number = parse_int(regex_match(episode, #"(\d+)$"#)[1]);
+    for e in player_links(body, number) {
         if e?.kind == "batch" || type_of(e?.episode) != "i64" || type_of(e?.quality) != "string" { continue; }
         let kind = e?.episodeType ?? "episode";
         let id = if kind == "episode" { `${e.episode}` } else { `${kind}_${e.episode}` };
