@@ -89,6 +89,14 @@
       "api": 1,
       "file": "sources/animasu.rhai",
       "sha256": "aadd29f01cc6d2edd2654f97151c534c053d729fbed7bbabe9a52caae53c1d05"
+    },
+    {
+      "key": "animeone",
+      "name": "AnimeOne",
+      "version": 1,
+      "api": 1,
+      "file": "sources/animeone.rhai",
+      "sha256": "d13de79bc119e69c42aa1951c1294b38984a2f4d83bfc869126156fa6f337fd1"
     }
   ]
 }
