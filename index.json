@@ -69,10 +69,10 @@
     {
       "key": "anoboy",
       "name": "Anoboy",
-      "version": 1,
+      "version": 2,
       "api": 1,
       "file": "sources/anoboy.rhai",
-      "sha256": "9c21a37d0f429ae3ea7e2a5c052a32c0fee711969ffa1071ac9b34cfc7430199"
+      "sha256": "c8747cbbaa150581c21692fbaea0e0ad6c5089f84e921264d570e24b83d5398a"
     },
     {
       "key": "animeindo",
