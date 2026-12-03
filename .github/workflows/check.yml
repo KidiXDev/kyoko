@@ -10,32 +10,27 @@ on:
 jobs:
   plugins:
     runs-on: ubuntu-24.04
-    env:
-      RUSTFLAGS: --cfg reqwest_unstable
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: KidiXDev/aikatsu
-          path: aikatsu
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: aikatsu
-      - name: Build aikatsu-plugin
-        run: cargo build -p aikatsu-core --bin aikatsu-plugin --manifest-path aikatsu/Cargo.toml
+      # The latest Aikatsu release: what users run these plugins on.
+      - name: Get aikatsu-plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo KidiXDev/aikatsu --pattern 'aikatsu-plugin-*-x86_64-unknown-linux-gnu.tar.gz' --output - | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Checksums are current
         run: |
-          aikatsu/target/debug/aikatsu-plugin index .
+          aikatsu-plugin index .
           git diff --exit-code index.json || { echo "::error::run 'aikatsu-plugin index .' and commit index.json"; exit 1; }
       - name: Tests
-        run: aikatsu/target/debug/aikatsu-plugin test .
+        run: aikatsu-plugin test .
       - name: Live sites
         id: live
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         # Sites can challenge CI runner IPs or time out while working for users.
         continue-on-error: true
-        run: aikatsu/target/debug/aikatsu-plugin live .
+        run: aikatsu-plugin live .
       - name: Report live-site failures
         if: steps.live.outcome == 'failure'
         run: echo "::warning::Live-site checks failed. Review the Live sites log; runner IP blocks and timeouts do not necessarily mean a plugin is broken."

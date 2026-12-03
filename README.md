@@ -31,6 +31,7 @@ tests/<key>.rhai    fixture tests for that script (not downloaded by the app)
 
 - `id` and `key`: lowercase letters, digits, `-` or `_`. Aikatsu stores a source as `<id>/<key>` in watch history and downloads, so **never rename them**.
 - `version`: bump it when you change a script.
+- `changelog` (optional): one line on what this version changed. Aikatsu shows it with the update.
 - `api`: the host API version the script needs (see below). Older apps skip plugins that need more.
 - `sha256`: the script's checksum. Aikatsu refuses a download that doesn't match, so a half-updated repo never breaks a working plugin. Don't edit it by hand: run `aikatsu-plugin index .`.
 
@@ -92,12 +93,14 @@ A search may take 12 seconds, and anything else 60, before the app stops the scr
 
 ## Testing
 
-The `aikatsu-plugin` tool is part of the Aikatsu source. Build it from a checkout next to this one:
+Get the `aikatsu-plugin` tool from the [latest Aikatsu release](https://github.com/KidiXDev/aikatsu/releases/latest): extract the `aikatsu-plugin-…` archive for your system and put it on PATH. Or build it from an Aikatsu checkout next to this one:
 
 ```sh
 cargo build -p aikatsu-core --bin aikatsu-plugin --manifest-path ../aikatsu/Cargo.toml
 alias aikatsu-plugin=../aikatsu/target/debug/aikatsu-plugin
+```
 
+```sh
 aikatsu-plugin test .                          # every test_* in tests/, offline
 aikatsu-plugin live sources/example.rhai frieren   # search → episodes → qualities → stream on the real site
 aikatsu-plugin call sources/example.rhai search "one piece"   # one function's result as JSON
