@@ -31,6 +31,7 @@ tests/<key>.rhai    fixture tests for that script (not downloaded by the app)
 
 - `id` and `key`: lowercase letters, digits, `-` or `_`. Aikatsu stores a source as `<id>/<key>` in watch history and downloads, so **never rename them**.
 - `version`: bump it when you change a script.
+- `changelog` (optional): one line on what this version changed. Aikatsu shows it with the update.
 - `api`: the host API version the script needs (see below). Older apps skip plugins that need more.
 - `sha256`: the script's checksum. Aikatsu refuses a download that doesn't match, so a half-updated repo never breaks a working plugin. Don't edit it by hand: run `aikatsu-plugin index .`.
 
