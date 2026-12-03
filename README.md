@@ -93,12 +93,14 @@ A search may take 12 seconds, and anything else 60, before the app stops the scr
 
 ## Testing
 
-The `aikatsu-plugin` tool is part of the Aikatsu source. Build it from a checkout next to this one:
+Get the `aikatsu-plugin` tool from the [latest Aikatsu release](https://github.com/KidiXDev/aikatsu/releases/latest): extract the `aikatsu-plugin-…` archive for your system and put it on PATH. Or build it from an Aikatsu checkout next to this one:
 
 ```sh
 cargo build -p aikatsu-core --bin aikatsu-plugin --manifest-path ../aikatsu/Cargo.toml
 alias aikatsu-plugin=../aikatsu/target/debug/aikatsu-plugin
+```
 
+```sh
 aikatsu-plugin test .                          # every test_* in tests/, offline
 aikatsu-plugin live sources/example.rhai frieren   # search → episodes → qualities → stream on the real site
 aikatsu-plugin call sources/example.rhai search "one piece"   # one function's result as JSON
